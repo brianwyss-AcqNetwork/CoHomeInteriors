@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RemodelPro — Project Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1410;
+    --warm: #f5ede2;
+    --paper: #faf7f2;
+    --gold: #c8922a;
+    --gold-light: #e8b84b;
+    --rust: #b84a2a;
+    --sage: #5a7a5c;
+    --slate: #3d4f5c;
+    --muted: #8a7d6f;
+    --line: #ddd4c4;
+    --tab-h: 52px;
+  }
+
+  body {
+    font-family: 'Instrument Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--ink);
+    color: var(--warm);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 3px solid var(--gold);
+  }
+
+  .logo {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .logo-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    color: #fff;
+  }
+  .logo-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--gold);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .project-badge {
+    background: rgba(200,146,42,0.15);
+    border: 1px solid var(--gold);
+    color: var(--gold-light);
+    padding: 4px 14px;
+    border-radius: 2px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+  .new-btn {
+    background: var(--gold);
+    color: var(--ink);
+    border: none;
+    padding: 8px 20px;
+    font-family: 'Instrument Sans', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: background 0.15s;
+  }
+  .new-btn:hover { background: var(--gold-light); }
+
+  /* ── TABS ── */
+  nav {
+    background: var(--ink);
+    display: flex;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .tab {
+    height: var(--tab-h);
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.15s;
+    letter-spacing: 0.03em;
+    position: relative;
+    white-space: nowrap;
+  }
+  .tab:hover { color: var(--warm); }
+  .tab.active {
+    color: #fff;
+    border-bottom-color: var(--gold);
+  }
+  .tab-icon { font-size: 15px; }
+
+  /* ── MAIN ── */
+  main { padding: 32px; max-width: 1400px; margin: 0 auto; }
+
+  .panel { display: none; animation: fadeIn 0.2s ease; }
+  .panel.active { display: block; }
+
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+
+  /* ── SECTION HEADER ── */
+  .section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .section-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 5px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── GRID LAYOUTS ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+
+  /* ── CARD ── */
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--gold);
+  }
+  .card.sage::before { background: var(--sage); }
+  .card.rust::before { background: var(--rust); }
+  .card.slate::before { background: var(--slate); }
+
+  .card-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .card-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .card-delta {
+    font-size: 12px;
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .up { color: var(--sage); }
+  .down { color: var(--rust); }
+
+  /* ── KPI STRIP ── */
+  .kpi-strip { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 28px; }
+
+  /* ── FORM ELEMENTS ── */
+  .form-group { margin-bottom: 16px; }
+  .form-label {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  input[type=text], input[type=number], input[type=date], select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    border-radius: 2px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+  textarea { resize: vertical; min-height: 80px; }
+
+  .btn {
+    padding: 10px 22px;
+    font-family: 'Instrument Sans', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    border: none;
+    letter-spacing: 0.04em;
+    transition: all 0.15s;
+    border-radius: 2px;
+  }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover { background: var(--slate); }
+  .btn-gold { background: var(--gold); color: var(--ink); }
+  .btn-gold:hover { background: var(--gold-light); }
+  .btn-outline { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .btn-outline:hover { border-color: var(--ink); }
+  .btn-danger { background: var(--rust); color: #fff; }
+  .btn-sm { padding: 6px 14px; font-size: 12px; }
+
+  .btn-row { display: flex; gap: 10px; margin-top: 20px; }
+
+  /* ── TABLE ── */
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  thead tr { background: var(--ink); color: var(--warm); }
+  thead th {
+    padding: 11px 14px;
+    text-align: left;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 400;
+  }
+  tbody tr { border-bottom: 1px solid var(--line); }
+  tbody tr:hover { background: var(--warm); }
+  tbody td { padding: 11px 14px; vertical-align: middle; }
+  tbody td.num { font-family: 'DM Mono', monospace; font-size: 13px; }
+  tfoot tr { background: var(--warm); }
+  tfoot td { padding: 12px 14px; font-weight: 600; font-family: 'DM Mono', monospace; font-size: 13px; }
+
+  /* ── STATUS PILL ── */
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 2px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .pill-green { background: #d4edda; color: #1a5c2a; }
+  .pill-gold  { background: #fdf0d0; color: #7a5000; }
+  .pill-blue  { background: #d0e8f5; color: #1a4a6c; }
+  .pill-red   { background: #f5d0cc; color: #7a1a10; }
+  .pill-gray  { background: #e8e4de; color: #5a5248; }
+
+  /* ── DESIGN PANEL ── */
+  .design-grid { display: grid; grid-template-columns: 280px 1fr; gap: 24px; }
+
+  .room-list { display: flex; flex-direction: column; gap: 8px; }
+  .room-item {
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    cursor: pointer;
+    background: #fff;
+    transition: all 0.15s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .room-item:hover, .room-item.selected {
+    border-color: var(--gold);
+    background: #fffdf8;
+  }
+  .room-item.selected { border-left: 3px solid var(--gold); }
+  .room-name { font-weight: 500; font-size: 14px; }
+  .room-sqft { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); }
+
+  .scope-builder { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 24px; }
+  .scope-builder h3 { font-family: 'Playfair Display', serif; font-size: 18px; margin-bottom: 18px; }
+
+  .scope-category { margin-bottom: 20px; }
+  .scope-cat-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+  }
+  .scope-items { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .scope-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    cursor: pointer;
+    font-size: 13px;
+    background: var(--paper);
+    transition: all 0.15s;
+  }
+  .scope-item:hover { border-color: var(--gold); background: #fffdf8; }
+  .scope-item.checked { border-color: var(--gold); background: #fdf5e0; color: var(--ink); }
+  .scope-item input[type=checkbox] { accent-color: var(--gold); width: 14px; height: 14px; }
+
+  /* ── ESTIMATE BUILDER ── */
+  .line-item-form {
+    background: var(--warm);
+    border: 1px solid var(--line);
+    padding: 20px;
+    border-radius: 3px;
+    margin-bottom: 20px;
+  }
+  .line-form-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 12px; align-items: end; }
+
+  .total-box {
+    background: var(--ink);
+    color: #fff;
+    padding: 20px 24px;
+    border-radius: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+  }
+  .total-label { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: var(--muted); }
+  .total-amount { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 700; color: var(--gold-light); }
+
+  /* ── SCHEDULE / GANTT ── */
+  .gantt-wrap { overflow-x: auto; }
+  .gantt-grid {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    font-size: 12px;
+  }
+  .gantt-labels { border-right: 2px solid var(--line); }
+  .gantt-label-head {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    background: var(--ink);
+    color: var(--warm);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .gantt-label-row {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+    font-weight: 500;
+    gap: 8px;
+  }
+  .gantt-chart {}
+  .gantt-weeks {
+    height: 40px;
+    display: flex;
+    background: var(--ink);
+    color: var(--warm);
+  }
+  .gantt-week-label {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    border-right: 1px solid rgba(255,255,255,0.08);
+  }
+  .gantt-row {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+    position: relative;
+  }
+  .gantt-week-cell {
+    flex: 1;
+    height: 100%;
+    border-right: 1px solid var(--line);
+  }
+  .gantt-bar {
+    position: absolute;
+    height: 22px;
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ── PHOTO / MOOD ── */
+  .mood-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .mood-card {
+    border: 2px solid var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .mood-card:hover, .mood-card.selected { border-color: var(--gold); }
+  .mood-img {
+    height: 160px;
+    background: var(--warm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .mood-caption { padding: 12px 14px; }
+  .mood-title { font-weight: 600; font-size: 14px; }
+  .mood-meta { font-size: 12px; color: var(--muted); margin-top: 2px; font-family: 'DM Mono', monospace; }
+
+  /* ── PROGRESS BAR ── */
+  .prog-bar-wrap { background: var(--line); border-radius: 2px; height: 8px; overflow: hidden; }
+  .prog-bar { height: 100%; border-radius: 2px; background: var(--gold); transition: width 0.4s; }
+  .prog-bar.sage { background: var(--sage); }
+  .prog-bar.rust { background: var(--rust); }
+
+  /* ── COST BREAKDOWN ── */
+  .cost-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .cost-row:last-child { border-bottom: none; }
+  .cost-name { font-size: 13.5px; }
+  .cost-amount { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; }
+
+  /* ── NOTES / UPLOAD ── */
+  .note-box {
+    background: #fffdf8;
+    border: 1px dashed var(--gold);
+    border-radius: 3px;
+    padding: 16px;
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+    cursor: pointer;
+    margin-top: 12px;
+  }
+
+  /* ── MATERIAL PALETTE ── */
+  .swatch-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+  .swatch {
+    width: 60px;
+    height: 60px;
+    border-radius: 3px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.15s;
+  }
+  .swatch:hover { transform: scale(1.08); }
+  .swatch.selected { border-color: var(--gold); }
+  .swatch-name {
+    position: absolute;
+    bottom: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 9px;
+    white-space: nowrap;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── MARGIN METER ── */
+  .margin-meter {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+  }
+  .meter-label { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); flex: 1; }
+  .meter-pct {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    min-width: 60px;
+    text-align: right;
+  }
+
+  .divider { height: 1px; background: var(--line); margin: 24px 0; }
+
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    background: var(--warm);
+    border: 1px solid var(--line);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    border-radius: 2px;
+    color: var(--muted);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .kpi-strip { grid-template-columns: 1fr 1fr; }
+    .grid-3 { grid-template-columns: 1fr 1fr; }
+    .design-grid { grid-template-columns: 1fr; }
+    .line-form-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ── SCROLL ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--paper); }
+  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-name">RemodelPro</span>
+    <span class="logo-tag">Project Command Center</span>
+  </div>
+  <div class="header-right">
+    <span class="project-badge">PRJ-2026-041 · Kitchen Remodel — Martinez</span>
+    <button class="new-btn" onclick="alert('New Project wizard would open here')">+ New Project</button>
+  </div>
+</header>
+
+<nav>
+  <div class="tab active" onclick="showTab('dashboard')"><span class="tab-icon">◈</span> Dashboard</div>
+  <div class="tab" onclick="showTab('design')"><span class="tab-icon">◻</span> Design & Scope</div>
+  <div class="tab" onclick="showTab('estimate')"><span class="tab-icon">◎</span> Estimate</div>
+  <div class="tab" onclick="showTab('costing')"><span class="tab-icon">▣</span> Cost Control</div>
+  <div class="tab" onclick="showTab('schedule')"><span class="tab-icon">▦</span> Schedule</div>
+  <div class="tab" onclick="showTab('materials')"><span class="tab-icon">◫</span> Materials</div>
+  <div class="tab" onclick="showTab('proposals')"><span class="tab-icon">◉</span> Proposals</div>
+</nav>
+
+<main>
+
+<!-- ═══════════════ DASHBOARD ═══════════════ -->
+<div class="panel active" id="panel-dashboard">
+  <div class="section-head">
+    <div>
+      <div class="section-title">Project Dashboard</div>
+      <div class="section-sub">ACTIVE PROJECTS — Q2 2026</div>
+    </div>
+    <button class="btn btn-outline btn-sm">Export Report</button>
+  </div>
+
+  <div class="kpi-strip">
+    <div class="card">
+      <div class="card-label">Active Projects</div>
+      <div class="card-value">14</div>
+      <div class="card-delta up">↑ 3 from last month</div>
+    </div>
+    <div class="card sage">
+      <div class="card-label">Revenue Pipeline</div>
+      <div class="card-value">$1.24M</div>
+      <div class="card-delta up">↑ 18% vs Q1</div>
+    </div>
+    <div class="card rust">
+      <div class="card-label">Avg. Gross Margin</div>
+      <div class="card-value">34.2%</div>
+      <div class="card-delta down">↓ 1.8pts — watch labor</div>
+    </div>
+    <div class="card slate">
+      <div class="card-label">Proposals Pending</div>
+      <div class="card-value">6</div>
+      <div class="card-delta">$287K combined value</div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:24px">
+    <div>
+      <h3 style="font-family:'Playfair Display',serif;font-size:18px;margin-bottom:16px">Active Projects</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Type</th>
+              <th>Contract</th>
+              <th>Progress</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="project-table-body">
+            <tr>
+              <td><strong>Martinez Kitchen</strong><br><span style="font-size:11px;color:var(--muted)">La Junta, CO</span></td>
+              <td><span class="tag">Kitchen</span></td>
+              <td class="num">$62,400</td>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div class="prog-bar-wrap" style="flex:1"><div class="prog-bar" style="width:65%"></div></div>
+                  <span style="font-size:11px;font-family:'DM Mono',monospace">65%</span>
+                </div>
+              </td>
+              <td><span class="pill pill-gold">In Progress</span></td>
+            </tr>
+            <tr>
+              <td><strong>Hoffman Master Bath</strong><br><span style="font-size:11px;color:var(--muted)">Pueblo, CO</span></td>
+              <td><span class="tag">Bathroom</span></td>
+              <td class="num">$34,800</td>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div class="prog-bar-wrap" style="flex:1"><div class="prog-bar sage" style="width:90%"></div></div>
+                  <span style="font-size:11px;font-family:'DM Mono',monospace">90%</span>
+                </div>
+              </td>
+              <td><span class="pill pill-green">Punch List</span></td>
+            </tr>
+            <tr>
+              <td><strong>Garza Basement Finish</strong><br><span style="font-size:11px;color:var(--muted)">Colorado Springs</span></td>
+              <td><span class="tag">Basement</span></td>
+              <td class="num">$88,200</td>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div class="prog-bar-wrap" style="flex:1"><div class="prog-bar" style="width:28%"></div></div>
+                  <span style="font-size:11px;font-family:'DM Mono',monospace">28%</span>
+                </div>
+              </td>
+              <td><span class="pill pill-blue">Framing</span></td>
+            </tr>
+            <tr>
+              <td><strong>Patel Whole-Home</strong><br><span style="font-size:11px;color:var(--muted)">Denver, CO</span></td>
+              <td><span class="tag">Full Reno</span></td>
+              <td class="num">$214,000</td>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div class="prog-bar-wrap" style="flex:1"><div class="prog-bar rust" style="width:8%"></div></div>
+                  <span style="font-size:11px;font-family:'DM Mono',monospace">8%</span>
+                </div>
+              </td>
+              <td><span class="pill pill-red">Demo</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <h3 style="font-family:'Playfair Display',serif;font-size:18px;margin-bottom:16px">Margin Dashboard</h3>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="margin-meter">
+          <div>
+            <div class="card-label" style="margin-bottom:2px">Martinez Kitchen</div>
+            <div class="prog-bar-wrap" style="width:180px"><div class="prog-bar sage" style="width:72%"></div></div>
+          </div>
+          <div class="meter-label"></div>
+          <div class="meter-pct" style="color:var(--sage)">34%</div>
+        </div>
+        <div class="margin-meter">
+          <div>
+            <div class="card-label" style="margin-bottom:2px">Hoffman Bath</div>
+            <div class="prog-bar-wrap" style="width:180px"><div class="prog-bar" style="width:76%"></div></div>
+          </div>
+          <div class="meter-label"></div>
+          <div class="meter-pct" style="color:var(--gold)">38%</div>
+        </div>
+        <div class="margin-meter">
+          <div>
+            <div class="card-label" style="margin-bottom:2px">Garza Basement</div>
+            <div class="prog-bar-wrap" style="width:180px"><div class="prog-bar rust" style="width:52%"></div></div>
+          </div>
+          <div class="meter-label"></div>
+          <div class="meter-pct" style="color:var(--rust)">26%</div>
+        </div>
+        <div class="margin-meter">
+          <div>
+            <div class="card-label" style="margin-bottom:2px">Patel Whole-Home</div>
+            <div class="prog-bar-wrap" style="width:180px"><div class="prog-bar" style="width:70%"></div></div>
+          </div>
+          <div class="meter-label"></div>
+          <div class="meter-pct" style="color:var(--gold)">35%</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <h3 style="font-family:'Playfair Display',serif;font-size:18px;margin-bottom:16px">Upcoming Milestones</h3>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)">
+          <span>🔵 Hoffman — Final walkthrough</span>
+          <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted)">Apr 28</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)">
+          <span>🟡 Martinez — Cabinet install</span>
+          <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted)">Apr 30</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)">
+          <span>🔴 Garza — Rough-in inspection</span>
+          <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted)">May 5</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0">
+          <span>🟢 Patel — Design approval</span>
+          <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted)">May 8</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ DESIGN & SCOPE ═══════════════ -->
+<div class="panel" id="panel-design">
+  <div class="section-head">
+    <div>
+      <div class="section-title">Design & Scope of Work</div>
+      <div class="section-sub">MARTINEZ KITCHEN — PRJ-2026-041</div>
+    </div>
+    <button class="btn btn-gold btn-sm" onclick="alert('Scope saved!')">Save Scope</button>
+  </div>
+
+  <div class="design-grid">
+    <div>
+      <div class="card-label" style="margin-bottom:10px">Project Rooms / Areas</div>
+      <div class="room-list">
+        <div class="room-item selected" onclick="selectRoom(this)">
+          <div><div class="room-name">🍳 Kitchen</div><div class="room-sqft">280 sq ft</div></div>
+          <span class="pill pill-gold">Active</span>
+        </div>
+        <div class="room-item" onclick="selectRoom(this)">
+          <div><div class="room-name">🚿 Primary Bath</div><div class="room-sqft">95 sq ft</div></div>
+          <span class="pill pill-gray">Pending</span>
+        </div>
+        <div class="room-item" onclick="selectRoom(this)">
+          <div><div class="room-name">🛋 Living Room</div><div class="room-sqft">340 sq ft</div></div>
+          <span class="pill pill-gray">Pending</span>
+        </div>
+        <div class="room-item" onclick="selectRoom(this)">
+          <div><div class="room-name">🚪 Entryway</div><div class="room-sqft">48 sq ft</div></div>
+          <span class="pill pill-gray">Pending</span>
+        </div>
+      </div>
+
+      <button class="btn btn-outline btn-sm" style="margin-top:12px;width:100%" onclick="alert('Add room dialog')">+ Add Area</button>
+
+      <div class="divider"></div>
+
+      <div class="card-label" style="margin-bottom:8px">Client Info</div>
+      <div class="form-group">
+        <label class="form-label">Client Name</label>
+        <input type="text" value="Rosa & Carlos Martinez">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Property Address</label>
+        <input type="text" value="1842 Prairie Wind Dr, La Junta CO">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Project Start Date</label>
+        <input type="date" value="2026-04-01">
+      </div>
+    </div>
+
+    <div class="scope-builder">
+      <h3>Kitchen — Scope of Work</h3>
+
+      <div class="scope-category">
+        <div class="scope-cat-title">Demo & Prep</div>
+        <div class="scope-items">
+          <label class="scope-item checked"><input type="checkbox" checked> Remove cabinets</label>
+          <label class="scope-item checked"><input type="checkbox" checked> Remove flooring</label>
+          <label class="scope-item"><input type="checkbox"> Remove soffit</label>
+          <label class="scope-item checked"><input type="checkbox" checked> Demo countertops</label>
+        </div>
+      </div>
+
+      <div class="scope-category">
+        <div class="scope-cat-title">Rough-In Work</div>
+        <div class="scope-items">
+          <label class="scope-item checked"><input type="checkbox" checked> Electrical rough-in</label>
+          <label class="scope-item checked"><input type="checkbox" checked> Plumbing rough-in</label>
+          <label class="scope-item"><input type="checkbox"> Add island gas line</label>
+          <label class="scope-item"><input type="checkbox"> Exhaust ventilation</label>
+        </div>
+      </div>
+
+      <div class="scope-category">
+        <div class="scope-cat-title">Cabinets & Millwork</div>
+        <div class="scope-items">
+          <label class="scope-item checked"><input type="checkbox" checked> New upper cabinets</label>
+          <label class="scope-item checked"><input type="checkbox" checked> New lower cabinets</label>
+          <label class="scope-item checked"><input type="checkbox" checked> Kitchen island</label>
+          <label class="scope-item"><input type="checkbox"> Crown molding</label>
+        </div>
+      </div>
+
+      <div class="scope-category">
+        <div class="scope-cat-title">Surfaces & Finishes</div>
+        <div class="scope-items">
+          <label class="scope-item checked"><input type="checkbox" checked> Countertops (quartz)</label>
+          <label class="scope-item checked"><input type="checkbox" checked> Tile backsplash</label>
+          <label class="scope-item checked"><input type="checkbox" checked> LVP flooring</label>
+          <label class="scope-item"><input type="checkbox"> Under-cabinet lighting</label>
+        </div>
+      </div>
+
+      <div class="scope-category">
+        <div class="scope-cat-title">Fixtures & Appliances</div>
+        <div class="scope-items">
+          <label class="scope-item checked"><input type="checkbox" checked> Sink & faucet</label>
+          <label class="scope-item"><input type="checkbox"> Appliance install</label>
+          <label class="scope-item"><input type="checkbox"> Hardware & pulls</label>
+          <label class="scope-item"><input type="checkbox"> Pendant lighting</label>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="card-label" style="margin-bottom:8px">Design Style Direction</div>
+      <div class="mood-grid">
+        <div class="mood-card selected" onclick="selectMood(this)">
+          <div class="mood-img" style="background:linear-gradient(135deg,#f5ede2,#e8d5b0)">🪵</div>
+          <div class="mood-caption">
+            <div class="mood-title">Modern Farmhouse</div>
+            <div class="mood-meta">Warm whites · Shaker · Apron sink</div>
+          </div>
+        </div>
+        <div class="mood-card" onclick="selectMood(this)">
+          <div class="mood-img" style="background:linear-gradient(135deg,#e8eef5,#c8d8e8)">🔲</div>
+          <div class="mood-caption">
+            <div class="mood-title">Contemporary</div>
+            <div class="mood-meta">Flat panel · Quartz · Minimal</div>
+          </div>
+        </div>
+        <div class="mood-card" onclick="selectMood(this)">
+          <div class="mood-img" style="background:linear-gradient(135deg,#f0e8f0,#d8c0d8)">✦</div>
+          <div class="mood-caption">
+            <div class="mood-title">Transitional</div>
+            <div class="mood-meta">Mixed materials · Classic + Modern</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="note-box">📎 Drag & drop inspiration photos or client uploads here</div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary">Generate Estimate →</button>
+        <button class="btn btn-outline">Print Scope Sheet</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ ESTIMATE ═══════════════ -->
+<div class="panel" id="panel-estimate">
+  <div class="section-head">
+    <div>
+      <div class="section-title">Estimate Builder</div>
+      <div class="section-sub">MARTINEZ KITCHEN — BUILD LINE BY LINE OR USE ASSEMBLY TEMPLATES</div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-outline btn-sm" onclick="alert('Load template')">Load Template</button>
+      <button class="btn btn-gold btn-sm" onclick="alert('Estimate saved!')">Save Estimate</button>
+    </div>
+  </div>
+
+  <div class="line-item-form">
+    <div class="card-label" style="margin-bottom:12px">Add Line Item</div>
+    <div class="line-form-grid">
+      <div class="form-group" style="margin:0">
+        <label class="form-label">Description</label>
+        <input type="text" id="li-desc" placeholder="e.g. Install shaker upper cabinets">
+      </div>
+      <div class="form-group" style="margin:0">
+        <label class="form-label">Category</label>
+        <select id="li-cat">
+          <option>Labor</option>
+          <option>Materials</option>
+          <option>Subcontractor</option>
+          <option>Equipment</option>
+          <option>Allowance</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin:0">
+        <label class="form-label">Qty / Hours</label>
+        <input type="number" id="li-qty" placeholder="0" min="0">
+      </div>
+      <div class="form-group" style="margin:0">
+        <label class="form-label">Unit Cost ($)</label>
+        <input type="number" id="li-cost" placeholder="0.00" min="0" step="0.01">
+      </div>
+      <div style="display:flex;align-items:flex-end">
+        <button class="btn btn-primary" onclick="addLineItem()">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Description</th>
+          <th>Category</th>
+          <th>Qty</th>
+          <th>Unit Cost</th>
+          <th>Total</th>
+          <th>Markup %</th>
+          <th>Client Price</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="estimate-body">
+        <tr>
+          <td class="num">1</td>
+          <td>Demo — remove cabinets, flooring, counters</td>
+          <td><span class="tag">Labor</span></td>
+          <td class="num">24</td>
+          <td class="num">$55</td>
+          <td class="num">$1,320</td>
+          <td class="num">30%</td>
+          <td class="num"><strong>$1,716</strong></td>
+          <td><button class="btn btn-danger btn-sm" onclick="this.closest('tr').remove();calcEstTotal()">✕</button></td>
+        </tr>
+        <tr>
+          <td class="num">2</td>
+          <td>Electrical rough-in & panel work</td>
+          <td><span class="tag">Subcontractor</span></td>
+          <td class="num">1</td>
+          <td class="num">$3,200</td>
+          <td class="num">$3,200</td>
+          <td class="num">15%</td>
+          <td class="num"><strong>$3,680</strong></td>
+          <td><button class="btn btn-danger btn-sm" onclick="this.closest('tr').remove();calcEstTotal()">✕</button></td>
+        </tr>
+        <tr>
+          <td class="num">3</td>
+          <td>Shaker cabinet package (upper + lower)</td>
+          <td><span class="tag">Materials</span></td>
+          <td class="num">1</td>
+          <td class="num">$9,400</td>
+          <td class="num">$9,400</td>
+          <td class="num">25%</td>
+          <td class="num"><strong>$11,750</strong></td>
+          <td><button class="btn btn-danger btn-sm" onclick="this.closest('tr').remove();calcEstTotal()">✕</button></td>
+        </tr>
+        <tr>
+          <td class="num">4</td>
+          <td>Cabinet installation labor</td>
+          <td><span class="tag">Labor</span></td>
+          <td class="num">32</td>
+          <td class="num">$65</td>
+          <td class="num">$2,080</td>
+          <td class="num">30%</td>
+          <td class="num"><strong>$2,704</strong></td>
+          <td><button class="btn btn-danger btn-sm" onclick="this.closest('tr').remove();calcEstTotal()">✕</button></td>
+        </tr>
+        <tr>
+          <td class="num">5</td>
+          <td>Quartz countertops (45 LF)</td>
+          <td><span class="tag">Materials</span></td>
+          <td class="num">45</td>
+          <td class="num">$95</td>
+          <td class="num">$4,275</td>
+          <td class="num">25%</td>
+          <td class="num"><strong>$5,344</strong></td>
+          <td><button class="btn btn-danger btn-sm" onclick="this.closest('tr').remove();calcEstTotal()">✕</button></td>
+        </tr>
+        <tr>
+          <td class="num">6</td>
+          <td>Subway tile backsplash (material + labor)</td>
+          <td><span class="tag">Materials</span></td>
+          <td class="num">1</td>
+          <td class="num">$2,800</td>
+          <td class="num">$2,800</td>
+          <td class="num">28%</td>
+          <td class="num"><strong>$3,584</strong></td>
+          <td><button class="btn btn-danger btn-sm" onclick="this.closest('tr').remove();calcEstTotal()">✕</button></td>
+        </tr>
+        <tr>
+          <td class="num">7</td>
+          <td>LVP flooring — 280 sq ft</td>
+          <td><span class="tag">Materials</span></td>
+          <td class="num">280</td>
+          <td class="num">$8.50</td>
+          <td class="num">$2,380</td>
+          <td class="num">28%</td>
+          <td class="num"><strong>$3,046</strong></td>
+          <td><button class="btn btn-danger btn-sm" onclick="this.closest('tr').remove();calcEstTotal()">✕</button></td>
+        </tr>
+        <tr>
+          <td class="num">8</td>
+          <td>Plumbing — sink, faucet, dishwasher connection</td>
+          <td><span class="tag">Subcontractor</span></td>
+          <td class="num">1</td>
+          <td class="num">$1,850</td>
+          <td class="num">$1,850</td>
+          <td class="num">15%</td>
+          <td class="num"><strong>$2,128</strong></td>
+          <td><button class="btn btn-danger btn-sm" onclick="this.closest('tr').remove();calcEstTotal()">✕</button></td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">SUBTOTALS</td>
+          <td id="est-cost-total">$27,305</td>
+          <td></td>
+          <td id="est-price-total"><strong>$33,952</strong></td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 320px;gap:20px;margin-top:20px">
+    <div>
+      <div class="form-group">
+        <label class="form-label">Project Contingency (%)</label>
+        <input type="number" value="8" min="0" max="25" id="contingency-pct" oninput="updateSummary()">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Permit & Inspection Allowance</label>
+        <input type="number" value="1200" id="permit-cost" oninput="updateSummary()">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Overhead Recovery (%)</label>
+        <input type="number" value="12" id="overhead-pct" oninput="updateSummary()">
+      </div>
+    </div>
+    <div>
+      <div style="background:#fff;border:1px solid var(--line);border-radius:4px;padding:20px">
+        <div class="card-label" style="margin-bottom:12px">Estimate Summary</div>
+        <div class="cost-row">
+          <span class="cost-name">Base line items</span>
+          <span class="cost-amount">$33,952</span>
+        </div>
+        <div class="cost-row">
+          <span class="cost-name">Contingency (8%)</span>
+          <span class="cost-amount">$2,716</span>
+        </div>
+        <div class="cost-row">
+          <span class="cost-name">Permit & inspections</span>
+          <span class="cost-amount">$1,200</span>
+        </div>
+        <div class="cost-row">
+          <span class="cost-name">Overhead (12%)</span>
+          <span class="cost-amount">$4,074</span>
+        </div>
+      </div>
+      <div class="total-box">
+        <div>
+          <div class="total-label">TOTAL PROPOSAL VALUE</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;font-family:'DM Mono',monospace">Gross margin: 34.2%</div>
+        </div>
+        <div class="total-amount">$41,942</div>
+      </div>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn btn-primary" onclick="alert('Generating proposal PDF...')">Generate Proposal</button>
+        <button class="btn btn-outline">Save Draft</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ COST CONTROL ═══════════════ -->
+<div class="panel" id="panel-costing">
+  <div class="section-head">
+    <div>
+      <div class="section-title">Cost Control</div>
+      <div class="section-sub">BUDGET VS. ACTUAL — MARTINEZ KITCHEN</div>
+    </div>
+    <button class="btn btn-outline btn-sm">Export CSV</button>
+  </div>
+
+  <div class="grid-4" style="margin-bottom:24px">
+    <div class="card">
+      <div class="card-label">Contract Value</div>
+      <div class="card-value" style="font-size:24px">$62,400</div>
+    </div>
+    <div class="card sage">
+      <div class="card-label">Costs to Date</div>
+      <div class="card-value" style="font-size:24px">$28,140</div>
+      <div class="card-delta">of $45,220 budgeted cost</div>
+    </div>
+    <div class="card rust">
+      <div class="card-label">Cost Variance</div>
+      <div class="card-value" style="font-size:24px">-$1,880</div>
+      <div class="card-delta down">Over budget on labor</div>
+    </div>
+    <div class="card slate">
+      <div class="card-label">Projected Margin</div>
+      <div class="card-value" style="font-size:24px">31.4%</div>
+      <div class="card-delta down">↓ from bid 34.2%</div>
+    </div>
+  </div>
+
+  <div class="tbl-wrap" style="margin-bottom:24px">
+    <table>
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Budgeted Cost</th>
+          <th>Committed</th>
+          <th>Actual to Date</th>
+          <th>Est. at Completion</th>
+          <th>Variance</th>
+          <th>% Complete</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Demo & Prep</strong></td>
+          <td class="num">$2,100</td>
+          <td class="num">$2,100</td>
+          <td class="num">$2,240</td>
+          <td class="num">$2,240</td>
+          <td class="num" style="color:var(--rust)">-$140</td>
+          <td><div style="display:flex;align-items:center;gap:6px"><div class="prog-bar-wrap" style="width:80px"><div class="prog-bar sage" style="width:100%"></div></div>100%</div></td>
+        </tr>
+        <tr>
+          <td><strong>Electrical</strong></td>
+          <td class="num">$4,100</td>
+          <td class="num">$3,950</td>
+          <td class="num">$3,950</td>
+          <td class="num">$3,950</td>
+          <td class="num" style="color:var(--sage)">+$150</td>
+          <td><div style="display:flex;align-items:center;gap:6px"><div class="prog-bar-wrap" style="width:80px"><div class="prog-bar sage" style="width:100%"></div></div>100%</div></td>
+        </tr>
+        <tr>
+          <td><strong>Plumbing</strong></td>
+          <td class="num">$2,600</td>
+          <td class="num">$2,600</td>
+          <td class="num">$1,800</td>
+          <td class="num">$2,600</td>
+          <td class="num">$0</td>
+          <td><div style="display:flex;align-items:center;gap:6px"><div class="prog-bar-wrap" style="width:80px"><div class="prog-bar" style="width:70%"></div></div>70%</div></td>
+        </tr>
+        <tr>
+          <td><strong>Cabinets & Install</strong></td>
+          <td class="num">$14,200</td>
+          <td class="num">$14,200</td>
+          <td class="num">$12,400</td>
+          <td class="num">$15,800</td>
+          <td class="num" style="color:var(--rust)">-$1,600</td>
+          <td><div style="display:flex;align-items:center;gap:6px"><div class="prog-bar-wrap" style="width:80px"><div class="prog-bar" style="width:60%"></div></div>60%</div></td>
+        </tr>
+        <tr>
+          <td><strong>Countertops</strong></td>
+          <td class="num">$5,400</td>
+          <td class="num">$5,200</td>
+          <td class="num">$0</td>
+          <td class="num">$5,200</td>
+          <td class="num" style="color:var(--sage)">+$200</td>
+          <td><div style="display:flex;align-items:center;gap:6px"><div class="prog-bar-wrap" style="width:80px"><div class="prog-bar" style="width:0%"></div></div>0%</div></td>
+        </tr>
+        <tr>
+          <td><strong>Flooring</strong></td>
+          <td class="num">$3,800</td>
+          <td class="num">$3,800</td>
+          <td class="num">$3,750</td>
+          <td class="num">$3,750</td>
+          <td class="num" style="color:var(--sage)">+$50</td>
+          <td><div style="display:flex;align-items:center;gap:6px"><div class="prog-bar-wrap" style="width:80px"><div class="prog-bar sage" style="width:100%"></div></div>100%</div></td>
+        </tr>
+        <tr>
+          <td><strong>Backsplash</strong></td>
+          <td class="num">$3,200</td>
+          <td class="num">$3,200</td>
+          <td class="num">$2,000</td>
+          <td class="num">$3,200</td>
+          <td class="num">$0</td>
+          <td><div style="display:flex;align-items:center;gap:6px"><div class="prog-bar-wrap" style="width:80px"><div class="prog-bar" style="width:60%"></div></div>60%</div></td>
+        </tr>
+        <tr>
+          <td><strong>Permit & GC overhead</strong></td>
+          <td class="num">$9,820</td>
+          <td class="num">$9,820</td>
+          <td class="num">$2,000</td>
+          <td class="num">$9,820</td>
+          <td class="num">$0</td>
+          <td><div style="display:flex;align-items:center;gap:6px"><div class="prog-bar-wrap" style="width:80px"><div class="prog-bar" style="width:20%"></div></div>20%</div></td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td>TOTALS</td>
+          <td>$45,220</td>
+          <td>$44,870</td>
+          <td>$28,140</td>
+          <td>$46,560</td>
+          <td style="color:var(--rust)">-$1,340</td>
+          <td>62%</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <h3 style="font-family:'Playfair Display',serif;font-size:18px;margin-bottom:14px">Log Actual Cost</h3>
+      <div class="card" style="padding:20px">
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select>
+            <option>Demo & Prep</option><option>Electrical</option><option>Plumbing</option>
+            <option>Cabinets & Install</option><option>Countertops</option><option>Flooring</option>
+          </select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group">
+            <label class="form-label">Vendor / Sub</label>
+            <input type="text" placeholder="e.g. Acme Cabinets">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Invoice Amount</label>
+            <input type="number" placeholder="$0.00">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Invoice Date</label>
+          <input type="date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Notes</label>
+          <textarea placeholder="PO#, notes, change order ref..."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="alert('Cost logged!')">Log Cost Entry</button>
+      </div>
+    </div>
+    <div>
+      <h3 style="font-family:'Playfair Display',serif;font-size:18px;margin-bottom:14px">Change Orders</h3>
+      <div class="card" style="padding:20px">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="padding:12px;background:var(--warm);border-radius:3px;border-left:3px solid var(--gold)">
+            <div style="font-weight:600;font-size:13px">CO-001: Add under-cabinet lighting</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px">Client requested addition · Approved 4/10</div>
+            <div style="font-family:'DM Mono',monospace;font-size:13px;margin-top:6px;color:var(--gold)">+$1,840</div>
+          </div>
+          <div style="padding:12px;background:var(--warm);border-radius:3px;border-left:3px solid var(--sage)">
+            <div style="font-weight:600;font-size:13px">CO-002: Upgrade to 42" upper cabinets</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px">Scope upgrade · Approved 4/14</div>
+            <div style="font-family:'DM Mono',monospace;font-size:13px;margin-top:6px;color:var(--sage)">+$2,200</div>
+          </div>
+          <div style="padding:12px;background:var(--warm);border-radius:3px;border-left:3px solid var(--muted)">
+            <div style="font-weight:600;font-size:13px">CO-003: Extend island 12"</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px">Pending client signature</div>
+            <div style="font-family:'DM Mono',monospace;font-size:13px;margin-top:6px;color:var(--muted)">+$980 (pending)</div>
+          </div>
+        </div>
+        <button class="btn btn-outline btn-sm" style="margin-top:14px;width:100%" onclick="alert('New change order')">+ New Change Order</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SCHEDULE ═══════════════ -->
+<div class="panel" id="panel-schedule">
+  <div class="section-head">
+    <div>
+      <div class="section-title">Project Schedule</div>
+      <div class="section-sub">GANTT VIEW — MARTINEZ KITCHEN · APR–JUN 2026</div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-outline btn-sm">Add Task</button>
+      <button class="btn btn-gold btn-sm" onclick="alert('Schedule exported!')">Export PDF</button>
+    </div>
+  </div>
+
+  <div class="gantt-wrap">
+    <div class="gantt-grid" style="min-width:900px">
+      <div class="gantt-labels">
+        <div class="gantt-label-head">Phase / Task</div>
+        <div class="gantt-label-row">🔨 Demo & Rough-in</div>
+        <div class="gantt-label-row">⚡ Electrical</div>
+        <div class="gantt-label-row">🔧 Plumbing</div>
+        <div class="gantt-label-row">🪵 Framing / Drywall</div>
+        <div class="gantt-label-row">🚪 Cabinet Install</div>
+        <div class="gantt-label-row">🪨 Countertops</div>
+        <div class="gantt-label-row">🎨 Backsplash & Tile</div>
+        <div class="gantt-label-row">🪟 Flooring</div>
+        <div class="gantt-label-row">💡 Fixtures & Trim</div>
+        <div class="gantt-label-row">✅ Punch List & CO</div>
+      </div>
+      <div class="gantt-chart">
+        <div class="gantt-weeks">
+          <div class="gantt-week-label">W1<br>Apr 1</div>
+          <div class="gantt-week-label">W2<br>Apr 7</div>
+          <div class="gantt-week-label">W3<br>Apr 14</div>
+          <div class="gantt-week-label">W4<br>Apr 21</div>
+          <div class="gantt-week-label">W5<br>Apr 28</div>
+          <div class="gantt-week-label">W6<br>May 5</div>
+          <div class="gantt-week-label">W7<br>May 12</div>
+          <div class="gantt-week-label">W8<br>May 19</div>
+          <div class="gantt-week-label">W9<br>May 26</div>
+          <div class="gantt-week-label">W10<br>Jun 2</div>
+          <div class="gantt-week-label">W11<br>Jun 9</div>
+          <div class="gantt-week-label">W12<br>Jun 16</div>
+        </div>
+        <!-- Each row: 12 cells, bar positioned with left% and width% -->
+        <div id="gantt-rows"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="grid-2">
+    <div>
+      <h3 style="font-family:'Playfair Display',serif;font-size:18px;margin-bottom:14px">Schedule Dependencies</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Phase</th><th>Start</th><th>Duration</th><th>Assigned</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Demo & Rough-in</td><td class="num">Apr 1</td><td class="num">5 days</td><td>Crew A</td><td><span class="pill pill-green">Done</span></td></tr>
+            <tr><td>Electrical</td><td class="num">Apr 7</td><td class="num">4 days</td><td>Rodriguez Electric</td><td><span class="pill pill-green">Done</span></td></tr>
+            <tr><td>Plumbing rough-in</td><td class="num">Apr 8</td><td class="num">3 days</td><td>Peak Plumbing</td><td><span class="pill pill-green">Done</span></td></tr>
+            <tr><td>Framing / Drywall</td><td class="num">Apr 11</td><td class="num">5 days</td><td>Crew A</td><td><span class="pill pill-green">Done</span></td></tr>
+            <tr><td>Cabinet Install</td><td class="num">Apr 22</td><td class="num">8 days</td><td>Crew B</td><td><span class="pill pill-gold">In Progress</span></td></tr>
+            <tr><td>Countertops</td><td class="num">May 5</td><td class="num">3 days</td><td>Stone Works</td><td><span class="pill pill-gray">Scheduled</span></td></tr>
+            <tr><td>Backsplash & Tile</td><td class="num">May 8</td><td class="num">5 days</td><td>Tile Pro</td><td><span class="pill pill-gray">Scheduled</span></td></tr>
+            <tr><td>Flooring</td><td class="num">May 13</td><td class="num">4 days</td><td>Crew A</td><td><span class="pill pill-gray">Scheduled</span></td></tr>
+            <tr><td>Fixtures & Trim</td><td class="num">May 19</td><td class="num">5 days</td><td>Crew B</td><td><span class="pill pill-gray">Scheduled</span></td></tr>
+            <tr><td>Punch List & CO</td><td class="num">Jun 2</td><td class="num">3 days</td><td>PM</td><td><span class="pill pill-gray">Scheduled</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h3 style="font-family:'Playfair Display',serif;font-size:18px;margin-bottom:14px">Material Lead Times</h3>
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:13px">
+        <div style="display:flex;justify-content:space-between;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:3px">
+          <span><strong>Cabinet package</strong><br><span style="color:var(--muted);font-size:11px">Colorado Cabinet Co.</span></span>
+          <div style="text-align:right"><div class="pill pill-green">Delivered</div></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:3px">
+          <span><strong>Quartz countertops</strong><br><span style="color:var(--muted);font-size:11px">MSI Surfaces · 3-wk lead</span></span>
+          <div style="text-align:right"><div class="pill pill-gold">ETA May 3</div></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:3px">
+          <span><strong>Subway tile (backsplash)</strong><br><span style="color:var(--muted);font-size:11px">Dal-Tile · In stock</span></span>
+          <div style="text-align:right"><div class="pill pill-green">Ready</div></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:3px">
+          <span><strong>LVP Flooring</strong><br><span style="color:var(--muted);font-size:11px">Shaw Floors · In stock</span></span>
+          <div style="text-align:right"><div class="pill pill-green">Ready</div></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:3px">
+          <span><strong>Pendant lights (3x)</strong><br><span style="color:var(--muted);font-size:11px">Signature Hardware · 2-wk</span></span>
+          <div style="text-align:right"><div class="pill pill-gold">ETA May 1</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MATERIALS ═══════════════ -->
+<div class="panel" id="panel-materials">
+  <div class="section-head">
+    <div>
+      <div class="section-title">Materials & Selections</div>
+      <div class="section-sub">CLIENT-APPROVED PALETTE — MARTINEZ KITCHEN</div>
+    </div>
+    <button class="btn btn-gold btn-sm" onclick="alert('Selection sheet generated!')">Client Selection Sheet</button>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <div class="card" style="padding:22px;margin-bottom:18px">
+        <div class="card-label">Cabinet Finish</div>
+        <div style="margin-top:10px;font-size:14px;font-weight:500">Sherwin-Williams "Alabaster" SW 7008</div>
+        <div style="margin-top:8px">
+          <div class="swatch-row">
+            <div class="swatch selected" style="background:#f0ece4"><span class="swatch-name">Alabaster</span></div>
+            <div class="swatch" style="background:#e8e0d4"><span class="swatch-name">Accessible</span></div>
+            <div class="swatch" style="background:#3d3d3d"><span class="swatch-name">Tricorn Blk</span></div>
+            <div class="swatch" style="background:#c8b89a"><span class="swatch-name">Muslin</span></div>
+          </div>
+        </div>
+        <div style="margin-top:28px;font-size:12px;color:var(--muted)">Island accent: Navy Blue SW 6244</div>
+        <div class="swatch-row" style="margin-top:6px">
+          <div class="swatch selected" style="background:#1e3a5f"><span class="swatch-name">Naval</span></div>
+          <div class="swatch" style="background:#2d4a70"><span class="swatch-name">Indigo</span></div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:22px">
+        <div class="card-label">Countertop Material</div>
+        <div style="margin-top:10px;font-size:14px;font-weight:500">MSI Calacatta Vail Quartz</div>
+        <div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px">
+          <div><span class="card-label">Thickness</span><br>3 cm</div>
+          <div><span class="card-label">Edge Profile</span><br>Eased</div>
+          <div><span class="card-label">Finish</span><br>Polished</div>
+          <div><span class="card-label">Price/SF</span><br>$95 installed</div>
+        </div>
+        <div class="swatch-row" style="margin-top:14px">
+          <div class="swatch selected" style="background:linear-gradient(135deg,#f8f5f0,#e8e0d0)"><span class="swatch-name">Calacatta</span></div>
+          <div class="swatch" style="background:linear-gradient(135deg,#f0ece8,#d4ccc4)"><span class="swatch-name">Bianco</span></div>
+          <div class="swatch" style="background:linear-gradient(135deg,#3c3836,#2a2826)"><span class="swatch-name">Matte Blk</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" style="padding:22px;margin-bottom:18px">
+        <div class="card-label">Flooring Selection</div>
+        <div style="margin-top:10px;font-size:14px;font-weight:500">Shaw Floors Valore LVP — Natural Oak</div>
+        <div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;font-size:12px">
+          <div><span class="card-label">Width</span><br>7" plank</div>
+          <div><span class="card-label">Thickness</span><br>6mm</div>
+          <div><span class="card-label">Wear Layer</span><br>20 mil</div>
+          <div><span class="card-label">Install</span><br>Floating</div>
+          <div><span class="card-label">SKU</span><br>#VAL-4802</div>
+          <div><span class="card-label">$/SF</span><br>$4.20 mat.</div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:22px;margin-bottom:18px">
+        <div class="card-label">Backsplash Tile</div>
+        <div style="margin-top:10px;font-size:14px;font-weight:500">Dal-Tile 3×6 Subway — Arctic White Gloss</div>
+        <div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px">
+          <div><span class="card-label">Grout Color</span><br>Bright White</div>
+          <div><span class="card-label">Pattern</span><br>Offset / Running Bond</div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:22px">
+        <div class="card-label">Hardware & Fixtures</div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;font-size:13px">
+          <div class="cost-row"><span>Cabinet pulls (36x)</span><span class="cost-amount">Matte Black · 5" bar</span></div>
+          <div class="cost-row"><span>Sink</span><span class="cost-amount">Ruvati 36" Apron</span></div>
+          <div class="cost-row"><span>Faucet</span><span class="cost-amount">Kohler Edera Matte Blk</span></div>
+          <div class="cost-row"><span>Pendants (3x)</span><span class="cost-amount">Schoolhouse Utility</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <h3 style="font-family:'Playfair Display',serif;font-size:18px;margin-bottom:14px">Material Order Tracker</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Item</th><th>Supplier</th><th>PO #</th><th>Qty</th><th>Unit Cost</th><th>Total</th><th>Status</th><th>ETA</th></tr></thead>
+      <tbody>
+        <tr><td>Shaker cabinet package</td><td>Colorado Cabinet Co.</td><td class="num">PO-2241</td><td class="num">1 set</td><td class="num">$9,400</td><td class="num">$9,400</td><td><span class="pill pill-green">Delivered</span></td><td class="num">Apr 19</td></tr>
+        <tr><td>Calacatta Quartz — 48 SF</td><td>MSI Surfaces</td><td class="num">PO-2242</td><td class="num">48 SF</td><td class="num">$58/SF</td><td class="num">$2,784</td><td><span class="pill pill-gold">In Transit</span></td><td class="num">May 3</td></tr>
+        <tr><td>Arctic White Subway Tile</td><td>Dal-Tile Denver</td><td class="num">PO-2243</td><td class="num">120 SF</td><td class="num">$3.80</td><td class="num">$456</td><td><span class="pill pill-green">Delivered</span></td><td class="num">Apr 22</td></tr>
+        <tr><td>Natural Oak LVP</td><td>Shaw Floors</td><td class="num">PO-2244</td><td class="num">310 SF</td><td class="num">$4.20</td><td class="num">$1,302</td><td><span class="pill pill-green">Delivered</span></td><td class="num">Apr 18</td></tr>
+        <tr><td>Ruvati Apron Sink</td><td>Amazon Business</td><td class="num">PO-2245</td><td class="num">1</td><td class="num">$480</td><td class="num">$480</td><td><span class="pill pill-green">Delivered</span></td><td class="num">Apr 15</td></tr>
+        <tr><td>Schoolhouse Pendants (3x)</td><td>Signature Hardware</td><td class="num">PO-2246</td><td class="num">3</td><td class="num">$245</td><td class="num">$735</td><td><span class="pill pill-gold">Ordered</span></td><td class="num">May 1</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════ PROPOSALS ═══════════════ -->
+<div class="panel" id="panel-proposals">
+  <div class="section-head">
+    <div>
+      <div class="section-title">Proposals & Contracts</div>
+      <div class="section-sub">PIPELINE — Q2 2026</div>
+    </div>
+    <button class="btn btn-gold btn-sm" onclick="alert('New proposal wizard')">+ New Proposal</button>
+  </div>
+
+  <div class="kpi-strip" style="margin-bottom:24px">
+    <div class="card"><div class="card-label">Total Pipeline</div><div class="card-value" style="font-size:24px">$287K</div></div>
+    <div class="card sage"><div class="card-label">Signed / Active</div><div class="card-value" style="font-size:24px">$399K</div></div>
+    <div class="card"><div class="card-label">Avg. Close Rate</div><div class="card-value" style="font-size:24px">62%</div></div>
+    <div class="card slate"><div class="card-label">Avg. Days to Sign</div><div class="card-value" style="font-size:24px">11 days</div></div>
+  </div>
+
+  <div class="tbl-wrap" style="margin-bottom:24px">
+    <table>
+      <thead>
+        <tr>
+          <th>Proposal</th>
+          <th>Client</th>
+          <th>Scope</th>
+          <th>Value</th>
+          <th>Sent</th>
+          <th>Expires</th>
+          <th>Stage</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="num">PROP-0041</td>
+          <td><strong>Martinez, Rosa</strong></td>
+          <td>Kitchen full remodel</td>
+          <td class="num">$62,400</td>
+          <td class="num">Mar 18</td>
+          <td class="num">Apr 18</td>
+          <td><span class="pill pill-green">Signed</span></td>
+          <td><button class="btn btn-outline btn-sm">View</button></td>
+        </tr>
+        <tr>
+          <td class="num">PROP-0042</td>
+          <td><strong>Thornton, Jeff</strong></td>
+          <td>Basement finish</td>
+          <td class="num">$74,800</td>
+          <td class="num">Apr 10</td>
+          <td class="num">May 10</td>
+          <td><span class="pill pill-gold">Pending</span></td>
+          <td><button class="btn btn-outline btn-sm">Follow Up</button></td>
+        </tr>
+        <tr>
+          <td class="num">PROP-0043</td>
+          <td><strong>Lin, Michelle</strong></td>
+          <td>Primary bath + hall bath</td>
+          <td class="num">$48,200</td>
+          <td class="num">Apr 14</td>
+          <td class="num">May 14</td>
+          <td><span class="pill pill-gold">Pending</span></td>
+          <td><button class="btn btn-outline btn-sm">Follow Up</button></td>
+        </tr>
+        <tr>
+          <td class="num">PROP-0044</td>
+          <td><strong>Castillo, Marco</strong></td>
+          <td>Deck + sunroom addition</td>
+          <td class="num">$91,600</td>
+          <td class="num">Apr 18</td>
+          <td class="num">May 18</td>
+          <td><span class="pill pill-blue">In Review</span></td>
+          <td><button class="btn btn-outline btn-sm">View</button></td>
+        </tr>
+        <tr>
+          <td class="num">PROP-0045</td>
+          <td><strong>Yamamoto, David</strong></td>
+          <td>Whole-home painting</td>
+          <td class="num">$18,400</td>
+          <td class="num">Apr 20</td>
+          <td class="num">May 20</td>
+          <td><span class="pill pill-blue">In Review</span></td>
+          <td><button class="btn btn-outline btn-sm">View</button></td>
+        </tr>
+        <tr>
+          <td class="num">PROP-0038</td>
+          <td><strong>Owens, Patricia</strong></td>
+          <td>Kitchen + laundry room</td>
+          <td class="num">$54,100</td>
+          <td class="num">Mar 28</td>
+          <td class="num">Apr 27</td>
+          <td><span class="pill pill-red">Expiring</span></td>
+          <td><button class="btn btn-outline btn-sm">Resend</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <h3 style="font-family:'Playfair Display',serif;font-size:18px;margin-bottom:14px">Quick Proposal Generator</h3>
+      <div class="card" style="padding:20px">
+        <div class="form-group"><label class="form-label">Client Name</label><input type="text" placeholder="First & Last Name"></div>
+        <div class="form-group"><label class="form-label">Property Address</label><input type="text" placeholder="Street, City, State, ZIP"></div>
+        <div class="form-group"><label class="form-label">Project Type</label>
+          <select>
+            <option>Kitchen Remodel</option>
+            <option>Bathroom Remodel</option>
+            <option>Basement Finish</option>
+            <option>Whole-Home Renovation</option>
+            <option>Addition</option>
+            <option>Deck / Outdoor</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group"><label class="form-label">Estimate Value</label><input type="number" placeholder="$0"></div>
+          <div class="form-group"><label class="form-label">Valid for (days)</label><input type="number" value="30"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Key Inclusions (notes)</label><textarea placeholder="Summarize what's included..."></textarea></div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="alert('Generating proposal PDF...')">Generate PDF Proposal</button>
+          <button class="btn btn-outline">Preview</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3 style="font-family:'Playfair Display',serif;font-size:18px;margin-bottom:14px">Contract Milestones / Draw Schedule</h3>
+      <div class="card" style="padding:20px">
+        <div class="card-label" style="margin-bottom:12px">Martinez Kitchen — Draw Schedule</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--warm);border-radius:3px">
+            <div><div style="font-weight:600;font-size:13px">Draw 1 — Contract Signing</div><div style="font-size:11px;color:var(--muted)">10% deposit · Paid Apr 1</div></div>
+            <div><span class="pill pill-green">Received</span><div style="font-family:'DM Mono',monospace;font-size:13px;text-align:right;margin-top:4px">$6,240</div></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--warm);border-radius:3px">
+            <div><div style="font-weight:600;font-size:13px">Draw 2 — Demo Complete</div><div style="font-size:11px;color:var(--muted)">30% · Invoiced Apr 10</div></div>
+            <div><span class="pill pill-green">Received</span><div style="font-family:'DM Mono',monospace;font-size:13px;text-align:right;margin-top:4px">$18,720</div></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--warm);border-radius:3px">
+            <div><div style="font-weight:600;font-size:13px">Draw 3 — Cabinets Installed</div><div style="font-size:11px;color:var(--muted)">30% · Due ~May 3</div></div>
+            <div><span class="pill pill-gold">Pending</span><div style="font-family:'DM Mono',monospace;font-size:13px;text-align:right;margin-top:4px">$18,720</div></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--warm);border-radius:3px">
+            <div><div style="font-weight:600;font-size:13px">Draw 4 — Final Completion</div><div style="font-size:11px;color:var(--muted)">30% · Due ~Jun 5</div></div>
+            <div><span class="pill pill-gray">Future</span><div style="font-family:'DM Mono',monospace;font-size:13px;text-align:right;margin-top:4px">$18,720</div></div>
+          </div>
+        </div>
+        <div style="margin-top:14px;padding:12px;background:var(--ink);border-radius:3px;display:flex;justify-content:space-between;color:#fff">
+          <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted)">COLLECTED TO DATE</span>
+          <span style="font-family:'Playfair Display',serif;font-size:20px;color:var(--gold-light)">$24,960</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ── TAB SWITCHING ──
+function showTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ── DESIGN: room / mood selection ──
+function selectRoom(el) {
+  document.querySelectorAll('.room-item').forEach(r => r.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function selectMood(el) {
+  document.querySelectorAll('.mood-card').forEach(m => m.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// ── ESTIMATE: add line item ──
+function addLineItem() {
+  const desc = document.getElementById('li-desc').value.trim();
+  const cat  = document.getElementById('li-cat').value;
+  const qty  = parseFloat(document.getElementById('li-qty').value) || 0;
+  const cost = parseFloat(document.getElementById('li-cost').value) || 0;
+  if (!desc || qty === 0 || cost === 0) { alert('Please fill all fields'); return; }
+
+  const markup = cat === 'Labor' ? 30 : cat === 'Subcontractor' ? 15 : 25;
+  const total = qty * cost;
+  const clientPrice = total * (1 + markup / 100);
+  const tbody = document.getElementById('estimate-body');
+  const rows = tbody.querySelectorAll('tr').length;
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td class="num">${rows + 1}</td>
+    <td>${desc}</td>
+    <td><span class="tag">${cat}</span></td>
+    <td class="num">${qty}</td>
+    <td class="num">$${cost.toFixed(2)}</td>
+    <td class="num">$${total.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0})}</td>
+    <td class="num">${markup}%</td>
+    <td class="num"><strong>$${clientPrice.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0})}</strong></td>
+    <td><button class="btn btn-danger btn-sm" onclick="this.closest('tr').remove();calcEstTotal()">✕</button></td>`;
+  tbody.appendChild(tr);
+  ['li-desc','li-qty','li-cost'].forEach(id => document.getElementById(id).value = '');
+  calcEstTotal();
+}
+
+function calcEstTotal() {
+  let costSum = 0, priceSum = 0;
+  document.querySelectorAll('#estimate-body tr').forEach(tr => {
+    const cells = tr.querySelectorAll('td');
+    if (cells.length < 8) return;
+    const cost  = parseFloat(cells[5].textContent.replace(/[$,]/g,'')) || 0;
+    const price = parseFloat(cells[7].textContent.replace(/[$,]/g,'')) || 0;
+    costSum += cost; priceSum += price;
+  });
+  document.getElementById('est-cost-total').textContent = '$' + costSum.toLocaleString();
+  document.getElementById('est-price-total').innerHTML = '<strong>$' + priceSum.toLocaleString() + '</strong>';
+}
+
+// ── GANTT RENDERING ──
+const tasks = [
+  { label:'Demo & Rough-in',  start:0,  len:1, color:'#b84a2a', text:'#fff' },
+  { label:'Electrical',        start:1,  len:1, color:'#c8922a', text:'#1a1410' },
+  { label:'Plumbing',          start:1,  len:0.5, color:'#c8922a', text:'#1a1410' },
+  { label:'Framing / Drywall', start:1.5,len:1.2, color:'#5a7a5c', text:'#fff' },
+  { label:'Cabinet Install',   start:3,  len:2, color:'#3d4f5c', text:'#fff' },
+  { label:'Countertops',       start:5.3,len:0.7, color:'#b84a2a', text:'#fff' },
+  { label:'Backsplash & Tile', start:5.8,len:1.2, color:'#c8922a', text:'#1a1410' },
+  { label:'Flooring',          start:7,  len:1, color:'#5a7a5c', text:'#fff' },
+  { label:'Fixtures & Trim',   start:7.8,len:1.2, color:'#3d4f5c', text:'#fff' },
+  { label:'Punch List & CO',   start:9.5,len:0.7, color:'#1a1410', text:'#fff' },
+];
+
+const ganttContainer = document.getElementById('gantt-rows');
+const TOTAL_WEEKS = 12;
+tasks.forEach(t => {
+  const row = document.createElement('div');
+  row.className = 'gantt-row';
+  for (let i = 0; i < TOTAL_WEEKS; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'gantt-week-cell';
+    row.appendChild(cell);
+  }
+  const bar = document.createElement('div');
+  bar.className = 'gantt-bar';
+  bar.style.left = (t.start / TOTAL_WEEKS * 100) + '%';
+  bar.style.width = (t.len / TOTAL_WEEKS * 100) + '%';
+  bar.style.background = t.color;
+  bar.style.color = t.text;
+  bar.textContent = t.label;
+  row.appendChild(bar);
+  ganttContainer.appendChild(row);
+});
+</script>
+</body>
+</html>

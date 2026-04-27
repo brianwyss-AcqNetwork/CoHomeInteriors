@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RemodelPro — Colorado Home Interiors & Remodeling</title>
+<meta name="description" content="Professional project management for home remodeling — design, estimating, cost control, and scheduling tools by Colorado Home Interiors & Remodeling.">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink:       #0f0d0a;
+    --paper:     #faf7f2;
+    --warm:      #f2ead8;
+    --gold:      #c8922a;
+    --gold-lt:   #e8b84b;
+    --rust:      #a83820;
+    --sage:      #4a6a4c;
+    --line:      #ddd0bc;
+    --muted:     #8a7d6a;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Instrument Sans', sans-serif;
+    background: var(--ink);
+    color: var(--paper);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── GRAIN OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.5;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 48px;
+    height: 68px;
+    background: rgba(15,13,10,0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(200,146,42,0.2);
+  }
+
+  .logo {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .logo-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    color: #fff;
+    line-height: 1;
+  }
+  .logo-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .header-nav {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+  .nav-link {
+    font-size: 13px;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.04em;
+    transition: color 0.15s;
+  }
+  .nav-link:hover { color: var(--paper); }
+
+  .cta-btn {
+    background: var(--gold);
+    color: var(--ink);
+    padding: 9px 22px;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    border-radius: 2px;
+    transition: background 0.15s, transform 0.1s;
+    display: inline-block;
+  }
+  .cta-btn:hover { background: var(--gold-lt); transform: translateY(-1px); }
+  .cta-btn.outline {
+    background: transparent;
+    border: 1px solid rgba(200,146,42,0.5);
+    color: var(--gold);
+  }
+  .cta-btn.outline:hover { border-color: var(--gold); background: rgba(200,146,42,0.08); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 100px 32px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* geometric background lines */
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent calc(100%/12 - 1px),
+        rgba(200,146,42,0.04) calc(100%/12 - 1px),
+        rgba(200,146,42,0.04) calc(100%/12)
+      );
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: rise 0.7s 0.1s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(48px, 7vw, 96px);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    max-width: 900px;
+    opacity: 0;
+    animation: rise 0.7s 0.2s forwards;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-sub {
+    max-width: 560px;
+    margin: 28px auto 0;
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--muted);
+    font-weight: 300;
+    opacity: 0;
+    animation: rise 0.7s 0.35s forwards;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    margin-top: 40px;
+    opacity: 0;
+    animation: rise 0.7s 0.5s forwards;
+  }
+  .cta-btn.large { padding: 13px 32px; font-size: 14px; }
+
+  .hero-rule {
+    width: 1px;
+    height: 80px;
+    background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+    margin: 60px auto 0;
+    opacity: 0;
+    animation: rise 0.7s 0.65s forwards;
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* ── STATS STRIP ── */
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid rgba(200,146,42,0.15);
+    border-bottom: 1px solid rgba(200,146,42,0.15);
+  }
+  .stat-cell {
+    padding: 32px 24px;
+    text-align: center;
+    border-right: 1px solid rgba(200,146,42,0.1);
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-cell:last-child { border-right: none; }
+  .stat-cell::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s;
+  }
+  .stat-cell:hover::before { transform: scaleX(1); }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px;
+    font-weight: 700;
+    color: var(--gold-lt);
+    line-height: 1;
+  }
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  /* ── TOOLS GRID ── */
+  .section {
+    padding: 100px 48px;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 700;
+    line-height: 1.05;
+    max-width: 600px;
+  }
+  .section-title em { font-style: italic; color: var(--gold); }
+  .section-body {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.7;
+    max-width: 480px;
+    margin-top: 16px;
+    font-weight: 300;
+  }
+
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 60px;
+    border: 1px solid rgba(200,146,42,0.12);
+  }
+
+  .tool-card {
+    padding: 36px 32px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(200,146,42,0.08);
+    position: relative;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    transition: background 0.2s;
+    display: block;
+  }
+  .tool-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s;
+  }
+  .tool-card:hover { background: rgba(200,146,42,0.05); }
+  .tool-card:hover::before { transform: scaleX(1); }
+
+  .tool-icon {
+    font-size: 32px;
+    margin-bottom: 18px;
+    display: block;
+  }
+  .tool-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .tool-desc {
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--muted);
+    font-weight: 300;
+  }
+  .tool-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-decoration: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .tool-card:hover .tool-link { opacity: 1; }
+
+  /* ── APP LAUNCH SECTION ── */
+  .launch-section {
+    background: var(--warm);
+    color: var(--ink);
+  }
+  .launch-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 100px 48px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .launch-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+  .launch-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 3.5vw, 48px);
+    font-weight: 900;
+    line-height: 1.05;
+    color: var(--ink);
+  }
+  .launch-title em { font-style: italic; color: var(--rust); }
+  .launch-body {
+    color: #5a5040;
+    font-size: 15px;
+    line-height: 1.7;
+    margin-top: 16px;
+    font-weight: 300;
+  }
+  .launch-actions { margin-top: 32px; display: flex; gap: 12px; flex-wrap: wrap; }
+
+  .launch-btn {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 13px 28px;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    border-radius: 2px;
+    transition: background 0.15s, transform 0.1s;
+    display: inline-block;
+  }
+  .launch-btn:hover { background: #2a2010; transform: translateY(-1px); }
+  .launch-btn.gold-btn { background: var(--gold); color: var(--ink); }
+  .launch-btn.gold-btn:hover { background: var(--gold-lt); }
+
+  /* app preview mockup */
+  .app-preview {
+    background: var(--ink);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.35);
+    border: 1px solid rgba(200,146,42,0.2);
+  }
+  .preview-bar {
+    background: #1a1410;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 8px;
+    border-bottom: 1px solid rgba(200,146,42,0.15);
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #ff5f57; }
+  .dot-y { background: #febc2e; }
+  .dot-g { background: #28c840; }
+  .preview-url {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    border-radius: 3px;
+    height: 22px;
+    margin: 0 12px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .preview-body {
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 8px;
+  }
+  .preview-kpi {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(200,146,42,0.12);
+    border-radius: 3px;
+    padding: 12px 10px;
+  }
+  .pkpi-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .pkpi-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--gold-lt);
+    font-weight: 700;
+    margin-top: 4px;
+  }
+  .preview-bar2 {
+    margin: 0 20px;
+    height: 6px;
+    border-radius: 2px;
+    background: rgba(255,255,255,0.06);
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .pbar-fill { height: 100%; border-radius: 2px; background: var(--gold); }
+  .preview-table { margin: 12px 20px 20px; }
+  .ptr { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 8px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 10px; }
+  .ptr.head { color: var(--muted); font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.08em; }
+  .ptr.head + .ptr { color: var(--paper); }
+
+  /* ── WORKFLOW STEPS ── */
+  .steps-section {
+    padding: 100px 48px;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+    margin-top: 60px;
+    position: relative;
+  }
+  .steps-grid::before {
+    content: '';
+    position: absolute;
+    top: 28px; left: 10%; right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .step {
+    text-align: center;
+    padding: 0 16px;
+    position: relative;
+  }
+  .step-num {
+    width: 56px; height: 56px;
+    border: 1px solid rgba(200,146,42,0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: var(--gold);
+    background: var(--ink);
+    position: relative;
+    z-index: 1;
+  }
+  .step-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .step-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid rgba(200,146,42,0.12);
+    padding: 40px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 100%;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  footer a { color: var(--muted); text-decoration: none; }
+  footer a:hover { color: var(--gold); }
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.5);
+  }
+
+  /* ── DIVIDER LINE ── */
+  .gold-rule {
+    width: 48px;
+    height: 2px;
+    background: var(--gold);
+    margin: 24px 0;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 960px) {
+    header { padding: 0 24px; }
+    .header-nav .nav-link { display: none; }
+    .stats-strip { grid-template-columns: 1fr 1fr; }
+    .tools-grid { grid-template-columns: 1fr 1fr; }
+    .launch-inner { grid-template-columns: 1fr; gap: 40px; }
+    .steps-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
+    .steps-grid::before { display: none; }
+    .section { padding: 60px 24px; }
+    footer { flex-direction: column; gap: 16px; text-align: center; }
+  }
+  @media (max-width: 640px) {
+    .tools-grid { grid-template-columns: 1fr; }
+    .stats-strip { grid-template-columns: 1fr 1fr; }
+    .hero-title { font-size: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-name">RemodelPro</div>
+    <div class="logo-sub">Colorado Home Interiors &amp; Remodeling</div>
+  </div>
+  <nav class="header-nav">
+    <a href="#tools" class="nav-link">Tools</a>
+    <a href="#workflow" class="nav-link">Workflow</a>
+    <a href="#launch" class="nav-link">Launch App</a>
+    <a href="remodel-pro.html" class="cta-btn">Open App →</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">Colorado Home Interiors &amp; Remodeling · Project Platform</div>
+  <h1 class="hero-title">
+    Every project.<br>
+    <em>Designed. Estimated.</em><br>
+    Delivered.
+  </h1>
+  <p class="hero-sub">
+    A complete command center for home remodeling professionals — scope, price, track, and schedule projects from first consultation to final walkthrough.
+  </p>
+  <div class="hero-actions">
+    <a href="remodel-pro.html" class="cta-btn large">Launch Project App →</a>
+    <a href="#tools" class="cta-btn large outline">Explore Features</a>
+  </div>
+  <div class="hero-rule"></div>
+</section>
+
+<!-- STATS STRIP -->
+<div class="stats-strip">
+  <div class="stat-cell">
+    <div class="stat-num">7</div>
+    <div class="stat-label">Integrated Modules</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-num">34%</div>
+    <div class="stat-label">Target Gross Margin</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-num">12-wk</div>
+    <div class="stat-label">Gantt Scheduling</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-num">∞</div>
+    <div class="stat-label">Projects Tracked</div>
+  </div>
+</div>
+
+<!-- TOOLS GRID -->
+<section class="section" id="tools">
+  <div class="section-label">Platform Modules</div>
+  <h2 class="section-title">Six tools.<br><em>One workflow.</em></h2>
+  <p class="section-body">Everything a remodeling company needs — from the first client meeting to final invoice — built into a single, fast interface.</p>
+
+  <div class="tools-grid">
+    <a class="tool-card" href="remodel-pro.html">
+      <span class="tool-icon">◈</span>
+      <div class="tool-name">Project Dashboard</div>
+      <p class="tool-desc">Live KPI overview across all active projects. Revenue pipeline, gross margin tracking, progress bars, and upcoming milestone alerts — everything at a glance.</p>
+      <span class="tool-link">Open Dashboard →</span>
+    </a>
+    <a class="tool-card" href="remodel-pro.html">
+      <span class="tool-icon">◻</span>
+      <div class="tool-name">Design &amp; Scope</div>
+      <p class="tool-desc">Build room-by-room scope of work with a structured checklist by trade. Select design style direction, collect client inspiration, and lock in deliverables before estimating.</p>
+      <span class="tool-link">Build Scope →</span>
+    </a>
+    <a class="tool-card" href="remodel-pro.html">
+      <span class="tool-icon">◎</span>
+      <div class="tool-name">Estimate Builder</div>
+      <p class="tool-desc">Line-item estimating with automatic markup by category — labor, materials, and subcontractors. Includes contingency, permit allowances, and overhead recovery to target margin.</p>
+      <span class="tool-link">Build Estimate →</span>
+    </a>
+    <a class="tool-card" href="remodel-pro.html">
+      <span class="tool-icon">▣</span>
+      <div class="tool-name">Cost Control</div>
+      <p class="tool-desc">Budget vs. actual tracking by trade category with variance flags and estimated-at-completion projections. Log invoices, manage change orders, and protect margin in real time.</p>
+      <span class="tool-link">Track Costs →</span>
+    </a>
+    <a class="tool-card" href="remodel-pro.html">
+      <span class="tool-icon">▦</span>
+      <div class="tool-name">Project Scheduling</div>
+      <p class="tool-desc">Visual Gantt chart with phase dependencies, crew assignments, and subcontractor scheduling. Material lead-time tracker ensures nothing blocks the critical path.</p>
+      <span class="tool-link">View Schedule →</span>
+    </a>
+    <a class="tool-card" href="remodel-pro.html">
+      <span class="tool-icon">◉</span>
+      <div class="tool-name">Proposals &amp; Contracts</div>
+      <p class="tool-desc">Pipeline management with stage tracking, quick proposal generation, draw schedule milestones, and payment collection status — from estimate sent to final payment received.</p>
+      <span class="tool-link">Manage Proposals →</span>
+    </a>
+  </div>
+</section>
+
+<!-- WORKFLOW STEPS -->
+<section class="steps-section" id="workflow">
+  <div style="text-align:center">
+    <div class="section-label" style="display:inline-block">How It Works</div>
+    <h2 class="section-title" style="margin:0 auto;text-align:center">From lead to<br><em>final walkthrough.</em></h2>
+  </div>
+
+  <div class="steps-grid">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-title">Design &amp; Scope</div>
+      <p class="step-desc">Define the room-by-room scope, design direction, and client selections.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-title">Estimate</div>
+      <p class="step-desc">Build line-item estimates with markup by category targeting your margin.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-title">Proposal</div>
+      <p class="step-desc">Generate a professional proposal and manage signing through to contract.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-title">Schedule</div>
+      <p class="step-desc">Set phases, assign crews, track subcontractors and material lead times.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">05</div>
+      <div class="step-title">Cost Control</div>
+      <p class="step-desc">Log actuals, manage change orders, and close out with margin intact.</p>
+    </div>
+  </div>
+</section>
+
+<!-- LAUNCH SECTION -->
+<div class="launch-section" id="launch">
+  <div class="launch-inner">
+    <div>
+      <div class="launch-label">Ready to use</div>
+      <h2 class="launch-title">Open the<br><em>Project App</em><br>right now.</h2>
+      <div class="gold-rule"></div>
+      <p class="launch-body">
+        The full project command center is loaded and ready — with a live demo project (Martinez Kitchen Remodel) pre-populated across all modules. Click through every tab, add line items, log costs, and explore the Gantt schedule.
+      </p>
+      <div class="launch-actions">
+        <a href="remodel-pro.html" class="launch-btn gold-btn">Launch RemodelPro →</a>
+        <a href="#tools" class="launch-btn">View Features</a>
+      </div>
+    </div>
+
+    <!-- App Preview Mockup -->
+    <div class="app-preview">
+      <div class="preview-bar">
+        <div class="dot dot-r"></div>
+        <div class="dot dot-y"></div>
+        <div class="dot dot-g"></div>
+        <div class="preview-url">cohomeinteriors.github.io/remodel-pro.html</div>
+      </div>
+      <div class="preview-body">
+        <div class="preview-kpi" style="border-left:2px solid #c8922a">
+          <div class="pkpi-label">Active Projects</div>
+          <div class="pkpi-val">14</div>
+        </div>
+        <div class="preview-kpi" style="border-left:2px solid #4a6a4c">
+          <div class="pkpi-label">Pipeline</div>
+          <div class="pkpi-val">$1.24M</div>
+        </div>
+        <div class="preview-kpi" style="border-left:2px solid #a83820">
+          <div class="pkpi-label">Avg Margin</div>
+          <div class="pkpi-val">34.2%</div>
+        </div>
+        <div class="preview-kpi" style="border-left:2px solid #3d4f5c">
+          <div class="pkpi-label">Proposals</div>
+          <div class="pkpi-val">6</div>
+        </div>
+      </div>
+      <div class="preview-bar2"><div class="pbar-fill" style="width:65%"></div></div>
+      <div class="preview-bar2" style="margin-bottom:0"><div class="pbar-fill" style="width:90%;background:#4a6a4c"></div></div>
+      <div class="preview-table">
+        <div class="ptr head"><span>Project</span><span>Value</span><span>Progress</span><span>Status</span></div>
+        <div class="ptr"><span style="color:var(--paper)">Martinez Kitchen</span><span style="font-family:'DM Mono',monospace">$62,400</span><span style="font-family:'DM Mono',monospace;color:var(--gold)">65%</span><span style="color:#e8b84b;font-size:9px">IN PROG</span></div>
+        <div class="ptr"><span style="color:var(--paper)">Hoffman Bath</span><span style="font-family:'DM Mono',monospace">$34,800</span><span style="font-family:'DM Mono',monospace;color:#4a6a4c">90%</span><span style="color:#4a6a4c;font-size:9px">PUNCH LIST</span></div>
+        <div class="ptr"><span style="color:var(--paper)">Garza Basement</span><span style="font-family:'DM Mono',monospace">$88,200</span><span style="font-family:'DM Mono',monospace;color:#6a8aac">28%</span><span style="color:#6a8aac;font-size:9px">FRAMING</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">RemodelPro</div>
+  <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase">
+    Colorado Home Interiors &amp; Remodeling · Keystone Peak Holdings, LLC
+  </div>
+  <div>
+    <a href="remodel-pro.html">Launch App</a>
+    &nbsp;·&nbsp;
+    <a href="mailto:jae@cohomeinteriors.com">Contact</a>
+  </div>
+</footer>
+
+</body>
+</html>
